@@ -4031,15 +4031,15 @@ if (questions.length < 200) {
 
 const STORAGE_KEY = "pd1ProblemAreasQuiz.v1";
 const INITIAL_MASTERY = 0;
-const MIN_MASTERY = -50;
-const MAX_MASTERY = 50;
+const MIN_MASTERY = -30;
+const MAX_MASTERY = 30;
 const CORRECT_DELTA = 5;
 const INCORRECT_DELTA = 8;
 const COOLDOWN = 6;
-const TOAST_DURATION = 1400;
+const TOAST_DURATION = 2000;
 
 const emptyState = () => ({
-  version: 2,
+  version: 3,
   run: { correct: 0, total: 0 },
   allTime: { correct: 0, total: 0 },
   nextRunNumber: 1,
@@ -4062,11 +4062,13 @@ const notice = $("storage-notice");
 
 function isValidState(value) {
   const version = value && (value.version ?? 1);
+  const minStoredMastery = version === 3 ? MIN_MASTERY : -50;
+  const maxStoredMastery = version === 3 ? MAX_MASTERY : 50;
   const masteryValues = value && value.mastery && Object.values(value.mastery);
   return (
     value &&
     typeof value === "object" &&
-    (version === 1 || version === 2) &&
+    (version === 1 || version === 2 || version === 3) &&
     value.run &&
     Number.isInteger(value.run.correct) &&
     Number.isInteger(value.run.total) &&
@@ -4087,7 +4089,7 @@ function isValidState(value) {
         Number.isFinite(score) &&
         (version === 1 ?
           score >= 0 && score <= 100
-        : score >= MIN_MASTERY && score <= MAX_MASTERY),
+        : score >= minStoredMastery && score <= maxStoredMastery),
     )
   );
 }
@@ -4111,7 +4113,13 @@ function loadState() {
         parsed.mastery[questionId] = score - 50;
       }
     }
-    parsed.version = 2;
+    for (const [questionId, score] of Object.entries(parsed.mastery)) {
+      parsed.mastery[questionId] = Math.min(
+        MAX_MASTERY,
+        Math.max(MIN_MASTERY, score),
+      );
+    }
+    parsed.version = 3;
     parsed.currentStreak = parsed.currentStreak || 0;
     parsed.bestStreak = parsed.bestStreak || 0;
     state = parsed;
@@ -4232,7 +4240,7 @@ function renderQuestion() {
   $("question-id").textContent = `Question ID: ${currentQuestion.id}`;
   $("topic-label").textContent = currentQuestion.topic;
   $("mastery-label").textContent =
-    `Problem mastery: ${masteryFor(currentQuestion)} (-50 to +50)`;
+    `Problem mastery: ${masteryFor(currentQuestion)} (${MIN_MASTERY} to +${MAX_MASTERY})`;
   $("question-text").replaceChildren(formattedText(currentQuestion.prompt));
   currentOptions.forEach((option, index) => {
     const button = document.createElement("button");
@@ -4304,7 +4312,7 @@ function submitAnswer(index) {
     return;
   }
   $("mastery-label").textContent =
-    `Problem mastery: ${masteryAfterAnswer} (range -50 to +50)`;
+    `Problem mastery: ${masteryAfterAnswer} (range ${MIN_MASTERY} to +${MAX_MASTERY})`;
   [...$("answer-options").children].forEach((button, optionIndex) => {
     button.disabled = true;
     if (currentOptions[optionIndex].correct) button.classList.add("correct");
@@ -4386,7 +4394,7 @@ function updateScoreboard() {
     questions.reduce((sum, question) => sum + masteryFor(question), 0) /
     questions.length;
   const formattedAverage = `${averageMastery >= 0 ? "+" : ""}${averageMastery.toFixed(1)}`;
-  $("average-mastery").textContent = `${formattedAverage} / +50`;
+  $("average-mastery").textContent = `${formattedAverage} / +${MAX_MASTERY}`;
   renderRuns();
 }
 
