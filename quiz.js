@@ -41,7 +41,7 @@ const sources = {
   ],
   flowSecurity: [
     "How Does Flow Security Work?",
-    "https://help.salesforce.com/s/articleView?id=sf.flow_builder_system_context.htm&type=5",
+    "https://help.salesforce.com/s/articleView?id=platform.flow_builder_system_context.htm&type=5",
   ],
   aggregates: [
     "Aggregate Functions Reference",
@@ -206,6 +206,10 @@ const sources = {
   propertyEditor: [
     "Custom Property Editors for Flow Configurations",
     "https://developer.salesforce.com/docs/platform/lwc/guide/use-flow-custom-property-editor.html",
+  ],
+  flowActionTarget: [
+    "lightning__FlowAction Target",
+    "https://developer.salesforce.com/docs/platform/lwc/guide/targets-lightning-flow-action.html",
   ],
   vfLightning: [
     "Introducing Visualforce",
@@ -3687,11 +3691,11 @@ add(
 );
 add(
   "Aura and UI Integration",
-  "propertyEditor",
-  "Which LWC metadata target corresponds to a custom property editor for an action?",
-  "lightning__FlowAction",
-  ["lightning__RecordAction", "lightning__FlowScreen", "lightning__AppPage"],
-  "Flow action property editors are associated with Flow action components.",
+  "flowActionTarget",
+  "Which targetConfig tag registers a custom property editor for a Flow action LWC?",
+  "configurationEditor",
+  ["target", "targetConfig", "property"],
+  "The lightning__FlowAction target reference identifies configurationEditor as the tag for registering a custom property editor.",
 );
 add(
   "Aura and UI Integration",
