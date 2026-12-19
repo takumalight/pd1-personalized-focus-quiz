@@ -4035,15 +4035,15 @@ if (questions.length < 200) {
 
 const STORAGE_KEY = "pd1ProblemAreasQuiz.v1";
 const INITIAL_MASTERY = 0;
-const MIN_MASTERY = -30;
-const MAX_MASTERY = 30;
+const MIN_MASTERY = -20;
+const MAX_MASTERY = 20;
 const CORRECT_DELTA = 5;
 const INCORRECT_DELTA = 8;
 const COOLDOWN = 6;
 const TOAST_DURATION = 2000;
 
 const emptyState = () => ({
-  version: 3,
+  version: 4,
   run: { correct: 0, total: 0 },
   allTime: { correct: 0, total: 0 },
   nextRunNumber: 1,
@@ -4066,13 +4066,13 @@ const notice = $("storage-notice");
 
 function isValidState(value) {
   const version = value && (value.version ?? 1);
-  const minStoredMastery = version === 3 ? MIN_MASTERY : -50;
-  const maxStoredMastery = version === 3 ? MAX_MASTERY : 50;
+  const minStoredMastery = version === 3 ? -30 : -50;
+  const maxStoredMastery = version === 3 ? 30 : 50;
   const masteryValues = value && value.mastery && Object.values(value.mastery);
   return (
     value &&
     typeof value === "object" &&
-    (version === 1 || version === 2 || version === 3) &&
+    (version === 1 || version === 2 || version === 3 || version === 4) &&
     value.run &&
     Number.isInteger(value.run.correct) &&
     Number.isInteger(value.run.total) &&
@@ -4093,6 +4093,8 @@ function isValidState(value) {
         Number.isFinite(score) &&
         (version === 1 ?
           score >= 0 && score <= 100
+        : version === 4 ?
+          score >= MIN_MASTERY && score <= MAX_MASTERY
         : score >= minStoredMastery && score <= maxStoredMastery),
     )
   );
@@ -4123,7 +4125,7 @@ function loadState() {
         Math.max(MIN_MASTERY, score),
       );
     }
-    parsed.version = 3;
+    parsed.version = 4;
     parsed.currentStreak = parsed.currentStreak || 0;
     parsed.bestStreak = parsed.bestStreak || 0;
     state = parsed;
